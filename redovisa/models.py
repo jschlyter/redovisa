@@ -61,7 +61,7 @@ class ExpenseReport(BaseModel):
                 row = match.group(1)
 
                 if account := form.get(name):
-                    amount = float(form.get(f"{row}:amount").replace(" ", "").replace(",", "."))
+                    amount = float(re.sub(r"\s", "", form.get(f"{row}:amount")).replace(",", "."))
                     items.append(
                         ExpenseItem(
                             account=int(account),

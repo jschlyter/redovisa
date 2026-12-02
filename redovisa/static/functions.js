@@ -1,12 +1,14 @@
+// replace comma with dot, remove whitespace and parse as float
+function parseAmount(value) {
+  return parseFloat(value.replace(",", ".").replace(/\s/g, ""));
+}
+
 function updateForm() {
   // calculate total amount
   var amounts = document.getElementsByClassName("amount");
   var total = 0;
   for (let i = 0; i < amounts.length; i++) {
-    // replace comma with dot, remove spaces and parse as float
-    var value = parseFloat(
-      amounts[i].value.replace(",", ".").replace(/\s/g, ""),
-    );
+    var value = parseAmount(amounts[i].value);
     if (value) total += value;
   }
 
@@ -14,7 +16,7 @@ function updateForm() {
   var form = document.forms["expense"];
   var missing_required = false;
   for (let row = 0; row < amounts.length; row++) {
-    var amount = parseFloat(form[row + ":" + "amount"].value);
+    var amount = parseAmount(form[row + ":" + "amount"].value);
     var account = form[row + ":" + "account"].value;
     var description = form[row + ":" + "description"].value;
 
