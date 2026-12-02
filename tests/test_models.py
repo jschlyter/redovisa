@@ -1,6 +1,9 @@
 from datetime import date, datetime
 
+import pytest
+
 from redovisa.models import ExpenseItem, ExpenseReport, Recipient
+from redovisa.oidc.models import Session
 
 
 def test_expense_report():
@@ -29,3 +32,27 @@ def test_expense_report():
     )
     report_hash = report.get_report_hash()
     assert report_hash == "48841dddcc41d19f55c5ea6f47f9fd257370d9670516c6adebeda89af65764ff"
+
+
+@pytest.mark.parametrize(
+    "amount,expected",
+    [
+        ("-50", -50.0),
+        (" -50", -50.0),
+        ("- 50,00", -50.0),
+        ("-\t50", -50.0),
+        ("-\u00a050", -50.0),
+        ("-\u202f50.25", -50.25),
+    ],
+)
+def test_from_form_amount_whitespace(amount: str, expected: float):
+    session = Session(iss="https://op.example.com", sub="sub", email="user@example.com", name="User")
+    form = {
+        "date": "2026-01-01",
+        "0:account": "1001",
+        "0:description": "Description",
+        "0:amount": amount,
+    }
+    report = ExpenseReport.from_form(form, session=session, accounts={"1001": "Test"})
+    assert report.items[0].amount == expected
+    assert report.total_amount == expected
