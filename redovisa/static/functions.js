@@ -3,8 +3,11 @@ function updateForm() {
   var amounts = document.getElementsByClassName("amount");
   var total = 0;
   for (let i = 0; i < amounts.length; i++) {
-    if (parseFloat(amounts[i].value.replace(",", ".")))
-      total += parseFloat(amounts[i].value.replace(",", "."));
+    // replace comma with dot, remove spaces and parse as float
+    var value = parseFloat(
+      amounts[i].value.replace(",", ".").replace(/\s/g, ""),
+    );
+    if (value) total += value;
   }
 
   // ensure account is set where amount > 0
